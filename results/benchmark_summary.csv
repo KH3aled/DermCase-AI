@@ -1,0 +1,5 @@
+Policy,High_Risk_AUROC,High_Risk_AUPRC,Macro_AUROC,Sens_at_90_Spec,Sens_at_95_Spec,ECE,Brier_Score,Mean_Cost_GBP,Mean_Latency_ms,Heavy_Escalation_Rate,Immediate_2WW_Rate,Dermoscopy_Rate,Compute_Saved_Pct,Active_Params_Mean,Conformal_Coverage,Avg_Set_Size,Abstention_Rate
+History-Only,0.9574,0.8441,0.8539,0.86,0.7,0.0562,0.3816,5.0,0.25,0.0,0.0,0.0,100.0,0,0.9481,1.759,0.6667
+Static-Edge-Model,0.9823,0.9185,0.9086,1.0,0.92,0.0522,0.2969,17.5,11.05,0.0,0.0,0.0,98.67,1517856,0.9333,1.456,0.4481
+Always-Heavy-Model,0.9925,0.9675,0.9677,1.0,0.98,0.0265,0.1558,54.5,33.81,1.0,0.0,1.0,0.0,27820128,0.9259,1.041,0.0407
+DermCase-Adaptive-Policy,0.9826,0.8931,0.9469,0.98,0.94,0.0484,0.2037,33.42,18.89,0.2556,0.0889,0.4852,73.57,8492524,0.9111,1.137,0.137
