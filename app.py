@@ -9,6 +9,7 @@ and not validated for clinical diagnosis.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -476,4 +477,9 @@ def build_app() -> gr.Blocks:
 if __name__ == "__main__":
     print(DISCLAIMER)
     app = build_app()
-    app.launch(server_name="127.0.0.1", server_port=7860, show_error=True)
+    is_hf_space = bool(os.environ.get("SPACE_ID"))
+    server_name = os.environ.get(
+        "GRADIO_SERVER_NAME", "0.0.0.0" if is_hf_space else "127.0.0.1"
+    )
+    server_port = int(os.environ.get("GRADIO_SERVER_PORT", "7860"))
+    app.launch(server_name=server_name, server_port=server_port, show_error=True)

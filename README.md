@@ -1,6 +1,14 @@
 # DermCase-AI: Resource-Aware Sequential Dermatology Triage & Modality Acquisition
 
-**Author:** Dr Khaled Isa'f Abdalla Alazab (MBChB, MRes Experimental Medicine [Dermatology], MSc Cosmetic Medicine, PGDip AI in Health Care)
+[![CI](https://github.com/KH3aled/DermCase-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/KH3aled/DermCase-AI/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch + timm](https://img.shields.io/badge/PyTorch-timm-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Gradio 5](https://img.shields.io/badge/UI-Gradio%205-F97316)](https://www.gradio.app/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-059669.svg)](LICENSE)
+[![Seed 42](https://img.shields.io/badge/Reproducible-seed%3D42-0284c7)](scripts/run_benchmark.py)
+
+**Author:** Dr Khaled Isa'f Abdalla Alazab (MBChB, MRes Experimental Medicine [Dermatology], MSc Cosmetic Medicine, PGDip AI in Health Care)  
+**Clinical Governance & Limitations:** See the full [Clinical AI Model Card](docs/MODEL_CARD.md) (TRIPOD+AI / DECIDE-AI aligned).
 
 > Research prototype using synthetic/public benchmark data only. Not a medical device and not validated for clinical diagnosis.
 
@@ -126,9 +134,13 @@ EVOI selects `Polarized Dermoscopy` (£20.58 vs Macro £8.66), Stage 2 escalates
 ```text
 DermCase-AI/
 ├── README.md
+├── LICENSE                             # MIT License
+├── CITATION.cff                        # GitHub native academic citation metadata
 ├── requirements.txt
 ├── pyproject.toml
-├── app.py                              # Gradio 5 interactive 3-tab clinical dashboard
+├── app.py                              # Gradio 5 interactive 3-tab dashboard (local & HF Spaces ready)
+├── .github/workflows/
+│   └── ci.yml                          # GitHub Actions pytest CI (Python 3.11 & 3.12)
 ├── src/dermcase/
 │   ├── __init__.py
 │   ├── schemas.py                      # Pydantic v2 schemas, modality costs & governance constants
@@ -143,14 +155,22 @@ DermCase-AI/
 ├── results/
 │   ├── benchmark_summary.csv
 │   └── fairness_audit.csv
-├── docs/assets/
-│   ├── pareto_cost_sensitivity.png
-│   ├── calibration_reliability.png
-│   └── fitzpatrick_subgroup_audit.png
+├── docs/
+│   ├── MODEL_CARD.md                   # Clinical AI Model Card (governance, limitations & roadmap)
+│   └── assets/
+│       ├── pareto_cost_sensitivity.png
+│       ├── calibration_reliability.png
+│       ├── fitzpatrick_subgroup_audit.png
+│       ├── ui_case1_urgent_scalp.png
+│       ├── ui_case2_low_risk_trunk.png
+│       ├── ui_case3_acral_fst5.png
+│       ├── ui_tab2_policy_simulator.png
+│       └── ui_tab3_calibration_fairness.png
 └── tests/
     ├── test_policy.py
     ├── test_conformal.py
-    └── test_metrics.py
+    ├── test_metrics.py
+    └── test_governance.py              # Automated disclaimer, docs & reproducibility checks
 ```
 
 ---
@@ -169,6 +189,33 @@ python scripts/run_benchmark.py
 
 # 4. Launch the interactive Gradio 5 clinical dashboard
 python app.py
+```
+
+---
+
+## Research Roadmap (Towards External Clinical Validation)
+
+While `DermCase-AI` currently benchmarks on a fully reproducible synthetic NHS referral cohort (`seed=42`) to enable deterministic offline verification, the modular pipeline is structured for direct extension to peer-reviewed clinical AI studies:
+
+1. **Multimodal External Validation:** Evaluate Stage 1–3 on public multimodal cohorts — **PAD-UFES-20** (smartphone macro + clinical metadata), **ISIC 2024 / SLICE-3D**, **Fitzpatrick17k**, and **Diverse Dermatology Images (DDI)** (biopsy-proven dark-skin external validation).
+2. **Mondrian (Subgroup-Conditional) Conformal Prediction:** Upgrade marginal split-conformal sets to Fitzpatrick-stratified Mondrian conformal calibration to guarantee exact finite-sample coverage *within* every phototype slice, paired with per-subgroup temperature recalibration.
+3. **Learned Sequential Acquisition:** Replace analytical EVOI modality yield parameters with offline contextual bandits / RL acquisition policies trained under real NHS 2WW pathway tariffs and biopsy capacity constraints.
+
+---
+
+## Citation
+
+If you use `DermCase-AI` in your research or teaching, please cite it using the **Cite this repository** button on GitHub or the BibTeX entry below:
+
+```bibtex
+@software{alazab2026dermcase,
+  author       = {Alazab, Khaled Isa'f Abdalla},
+  title        = {{DermCase-AI: Resource-Aware Sequential Dermatology Triage \& Modality Acquisition}},
+  year         = {2026},
+  version      = {0.1.0},
+  url          = {https://github.com/KH3aled/DermCase-AI},
+  license      = {MIT}
+}
 ```
 
 ---

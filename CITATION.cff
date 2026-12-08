@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "DermCase-AI: Resource-Aware Sequential Dermatology Triage & Modality Acquisition"
+message: "If you use DermCase-AI in your research or teaching, please cite it using the metadata below."
+type: software
+version: "0.1.0"
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/KH3aled/DermCase-AI"
+url: "https://github.com/KH3aled/DermCase-AI"
+authors:
+  - family-names: "Alazab"
+    given-names: "Khaled Isa'f Abdalla"
+    affiliation: "MBChB, MRes Experimental Medicine [Dermatology], MSc Cosmetic Medicine, PGDip AI in Health Care"
+keywords:
+  - clinical-ai
+  - dermatology
+  - teledermatology
+  - conformal-prediction
+  - value-of-information
+  - fairness-in-ai
+  - fitzpatrick-skin-type
+  - resource-aware-ml
+abstract: >-
+  DermCase-AI is a reproducible research prototype for resource-aware sequential
+  dermatology triage and modality acquisition, combining Stage 1 calibrated clinical
+  prior estimation and Expected Value of Information (EVOI) modality selection,
+  Stage 2 entropy-gated tiered vision routing (MobileNetV3-Small to ConvNeXt-Tiny),
+  and Stage 3 split-conformal safe abstention with Fitzpatrick I-VI fairness auditing.
