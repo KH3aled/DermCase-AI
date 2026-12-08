@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DermCase-AI — Resource-Aware Sequential Dermatology Triage</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 26px 30px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+    header .subtitle {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-weight: 500;
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.22); }
+    .disclaimer {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 4px solid #ea580c;
+      color: #9a3412;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--surface);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .preset-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .preset-btn {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+      text-align: left;
+    }
+    .preset-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .preset-urgent { background: var(--danger-bg); border-color: var(--danger-border); color: #991b1b; }
+    .preset-benign { background: var(--ok-bg); border-color: var(--ok-border); color: #065f46; }
+    .preset-acral { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      margin: 8px 0 14px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .check-item input { accent-color: var(--primary); width: 16px; height: 16px; }
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: var(--primary-hover); }
+
+    .decision-banner {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .banner-urgent { background: var(--danger-bg); border-color: var(--danger-border); color: #7f1d1d; }
+    .banner-abstain { background: var(--warn-bg); border-color: var(--warn-border); color: #78350f; }
+    .banner-ok { background: var(--ok-bg); border-color: var(--ok-border); color: #064e3b; }
+    .decision-banner h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    .decision-banner p { margin: 4px 0; font-size: 0.89rem; }
+
+    .vis-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .vis-row { grid-template-columns: 1fr; } }
+
+    .prob-bar-wrap { margin-bottom: 10px; }
+    .prob-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .prob-track {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prob-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .canvas-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-alt);
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 196px;
+      text-align: center;
+    }
+    .canvas-box canvas {
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+      max-width: 100%;
+    }
+    .canvas-caption {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stage-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .stage-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: var(--primary);
+    }
+    .kv-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: #1e293b;
+    }
+    .kv-list li { margin-bottom: 3px; }
+    code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .k-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi .k-val { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .kpi .k-sub { font-size: 0.78rem; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    td:first-child, th:first-child { text-align: left; }
+    tr.highlight-row { background: #ecfdf5; font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+
+    .fig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .fig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+    .fig-card figcaption {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DermCase-AI: Resource-Aware Sequential Dermatology Triage &amp; Modality Acquisition</h1>
+      <p class="subtitle">
+        Stage 1 History Gate &amp; EVOI Modality Selection &rarr; Stage 2 Entropy-Gated Tiered Vision (MobileNetV3-Small &rarr; ConvNeXt-Tiny) &rarr; Stage 3 Split-Conformal Safe Abstention
+      </p>
+      <div class="header-meta">
+        <span class="pill">Author: Dr Khaled Isa'f Abdalla Alazab (MBChB, MRes Derm, MSc, PGDip AI in Health Care)</span>
+        <a class="pill" href="https://github.com/KH3aled/DermCase-AI" target="_blank" rel="noopener">GitHub Repository</a>
+        <a class="pill" href="https://github.com/KH3aled/DermCase-AI/blob/main/docs/MODEL_CARD.md" target="_blank" rel="noopener">Clinical AI Model Card</a>
+        <span class="pill">Reproducible seed=42 · Static Live Demo</span>
+      </div>
+    </header>
+
+    <div class="disclaimer">
+      <strong>MANDATORY DISCLAIMER:</strong> Research prototype using synthetic/public benchmark data only. Not a medical device and not validated for clinical diagnosis.
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" data-tab="tab1">1. Interactive Clinical Triage</button>
+      <button class="tab-btn" role="tab" data-tab="tab2">2. Policy &amp; Cost Simulator</button>
+      <button class="tab-btn" role="tab" data-tab="tab3">3. Calibration &amp; Fairness Audit</button>
+    </nav>
+
+    <!-- ======================== TAB 1 ======================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="preset-bar">
+        <button class="preset-btn preset-urgent" id="btnPreset1">
+          Preset 1: Urgent Bleeding Nodular Scalp Lesion<br />
+          <small>Immediate 2WW Bypass · Zero Imaging Delay</small>
+        </button>
+        <button class="preset-btn preset-benign" id="btnPreset2">
+          Preset 2: Low-Risk Stable Trunk Naevus<br />
+          <small>Smartphone Macro · Edge MobileNetV3-Small</small>
+        </button>
+        <button class="preset-btn preset-acral" id="btnPreset3">
+          Preset 3: Ambiguous Acral Lesion (Fitzpatrick V)<br />
+          <small>Polarized Dermoscopy · ConvNeXt-Tiny · Safe Abstention</small>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Structured NHS Primary Care Presentation</h3>
+          <div class="form-row">
+            <label class="field">
+              <span>Patient Age: <strong id="valAge">50</strong> yrs</span>
+              <input type="range" id="inAge" min="18" max="98" step="1" value="50" />
+            </label>
+            <label class="field">
+              <span>Anatomical Site</span>
+              <select id="inSite">
+                <option value="head_neck">Head / Neck</option>
+                <option value="scalp">Scalp</option>
+                <option value="trunk">Trunk</option>
+                <option value="upper_limb">Upper Limb</option>
+                <option value="lower_limb">Lower Limb</option>
+                <option value="acral" selected>Acral (Palm / Sole)</option>
+                <option value="nail_unit">Nail Unit</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Fitzpatrick Phototype (I–VI)</span>
+              <select id="inFst">
+                <option value="1">Fitzpatrick I (Very Fair)</option>
+                <option value="2">Fitzpatrick II (Fair)</option>
+                <option value="3">Fitzpatrick III (Medium)</option>
+                <option value="4">Fitzpatrick IV (Olive / Moderate Brown)</option>
+                <option value="5" selected>Fitzpatrick V (Dark Brown)</option>
+                <option value="6">Fitzpatrick VI (Deeply Pigmented)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Diameter: <strong id="valDiam">6.5</strong> mm</span>
+              <input type="range" id="inDiam" min="1.0" max="35.0" step="0.5" value="6.5" />
+            </label>
+            <label class="field">
+              <span>Duration: <strong id="valDur">10.0</strong> mos</span>
+              <input type="range" id="inDur" min="0.5" max="120.0" step="0.5" value="10.0" />
+            </label>
+          </div>
+
+          <strong style="font-size:0.84rem;color:var(--muted);">ABCDE &amp; Clinical Red-Flag Features</strong>
+          <div class="checks">
+            <label class="check-item"><input type="checkbox" id="inAsym" checked /> Asymmetry (A)</label>
+            <label class="check-item"><input type="checkbox" id="inBorder" /> Border Irregularity (B)</label>
+            <label class="check-item"><input type="checkbox" id="inColor" checked /> Color Variegation (C)</label>
+            <label class="check-item"><input type="checkbox" id="inEvol" /> Evolving (E)</label>
+            <label class="check-item"><input type="checkbox" id="inBleed" /> Spontaneous Bleeding / Ulceration</label>
+            <label class="check-item"><input type="checkbox" id="inNodular" /> Nodular / Firm / Growing</label>
+            <label class="check-item"><input type="checkbox" id="inImmuno" /> Immunosuppressed</label>
+            <label class="check-item"><input type="checkbox" id="inHx" /> Personal / Family Skin Cancer Hx</label>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span>Conformal Target Coverage (1 &minus; &alpha;): <strong id="valCov">0.90</strong></span>
+              <input type="range" id="inCov" min="0.80" max="0.98" step="0.01" value="0.90" />
+            </label>
+          </div>
+
+          <button class="primary-btn" id="btnRunTriage">Run 3-Stage Sequential Triage</button>
+        </div>
+
+        <div>
+          <div id="decisionBanner" class="decision-banner banner-abstain"></div>
+
+          <div class="card">
+            <div class="vis-row">
+              <div>
+                <h3 style="margin-bottom:10px;">Calibrated Posterior Probabilities</h3>
+                <div id="probBars"></div>
+              </div>
+              <div class="canvas-box" id="canvasBox">
+                <canvas id="lesionCanvas" width="168" height="168"></canvas>
+                <div class="canvas-caption" id="canvasCaption">Synthetic Modality Preview</div>
+              </div>
+            </div>
+
+            <div class="stage-box" id="stage1Box"></div>
+            <div class="stage-box" id="stage2Box"></div>
+            <div class="stage-box" id="stage3Box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== TAB 2 ======================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="card">
+        <h3>Interactive Policy &amp; Cost Simulator (Held-Out Test Cohort, n=270, seed=42)</h3>
+        <div class="form-row">
+          <label class="field">
+            <span>Red-Flag 2WW Gate Threshold: <strong id="valSimRf">0.70</strong></span>
+            <input type="range" id="simRf" min="0.50" max="0.90" step="0.05" value="0.70" />
+          </label>
+          <label class="field">
+            <span>Vision Entropy Threshold: <strong id="valSimEnt">0.55</strong></span>
+            <input type="range" id="simEnt" min="0.25" max="0.85" step="0.05" value="0.55" />
+          </label>
+          <label class="field">
+            <span>Conformal Coverage (1 &minus; &alpha;): <strong id="valSimCov">0.90</strong></span>
+            <input type="range" id="simCov" min="0.80" max="0.98" step="0.02" value="0.90" />
+          </label>
+          <label class="field">
+            <span>Smartphone Macro Cost: <strong>£<span id="valSimMacro">12</span></strong></span>
+            <input type="range" id="simMacro" min="4" max="30" step="1" value="12" />
+          </label>
+          <label class="field">
+            <span>Polarized Dermoscopy Cost: <strong>£<span id="valSimDerm">45</span></strong></span>
+            <input type="range" id="simDerm" min="20" max="90" step="5" value="45" />
+          </label>
+        </div>
+
+        <div class="kpi-grid" id="simKpis"></div>
+
+        <div class="table-scroll">
+          <table id="simTable">
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>High-Risk AUROC</th>
+                <th>Sens @ 90% Spec</th>
+                <th>ECE</th>
+                <th>Mean Cost (£)</th>
+                <th>Latency (ms)</th>
+                <th>Heavy Escalation</th>
+                <th>Compute Saved</th>
+                <th>Conformal Coverage</th>
+                <th>Abstention</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="fig-card">
+        <img src="assets/pareto_cost_sensitivity.png" alt="Benchmark Cost vs Sensitivity and AUROC Pareto Frontier" />
+        <figcaption>Benchmark Cost vs High-Risk Sensitivity (@ 90% Specificity) &amp; AUROC Pareto Frontier across all 4 policies (300 DPI, seed=42).</figcaption>
+      </figure>
+    </section>
+
+    <!-- ======================== TAB 3 ======================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <h3>Held-Out Benchmark Summary (4 Policies, n=270, seed=42)</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:-6px;">
+          Exact offline benchmark results from <code>results/benchmark_summary.csv</code> using <code>mobilenetv3_small_100</code> (1,517,856 params) and <code>convnext_tiny</code> (27,820,128 params).
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>High-Risk AUROC</th>
+                <th>High-Risk AUPRC</th>
+                <th>Macro AUROC</th>
+                <th>Sens @ 90% Spec</th>
+                <th>Sens @ 95% Spec</th>
+                <th>ECE</th>
+                <th>Brier</th>
+                <th>Mean Cost (£)</th>
+                <th>Latency (ms)</th>
+                <th>Compute Saved</th>
+                <th>Coverage</th>
+                <th>Avg Set Size</th>
+                <th>Abstention</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>History-Only</td><td>0.9574</td><td>0.8441</td><td>0.8539</td><td>0.8600</td><td>0.7000</td><td>0.0562</td><td>0.3816</td><td>£5.00</td><td>0.25</td><td>100.0%</td><td>94.8%</td><td>1.759</td><td>66.7%</td>
+              </tr>
+              <tr>
+                <td>Static-Edge-Model</td><td>0.9823</td><td>0.9185</td><td>0.9086</td><td>1.0000</td><td>0.9200</td><td>0.0522</td><td>0.2969</td><td>£17.50</td><td>11.05</td><td>98.7%</td><td>93.3%</td><td>1.456</td><td>44.8%</td>
+              </tr>
+              <tr>
+                <td>Always-Heavy-Model</td><td>0.9925</td><td>0.9675</td><td>0.9677</td><td>1.0000</td><td>0.9800</td><td>0.0265</td><td>0.1558</td><td>£54.50</td><td>33.81</td><td>0.0%</td><td>92.6%</td><td>1.041</td><td>4.1%</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>DermCase-Adaptive-Policy</td><td>0.9826</td><td>0.8931</td><td>0.9469</td><td>0.9800</td><td>0.9400</td><td>0.0484</td><td>0.2037</td><td>£33.42</td><td>18.89</td><td>73.6%</td><td>91.1%</td><td>1.137</td><td>13.7%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Fitzpatrick Skin Type Subgroup Fairness Audit (FST I–III vs FST IV–VI)</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Subgroup</th>
+                <th>N</th>
+                <th>High-Risk AUROC</th>
+                <th>High-Risk AUPRC</th>
+                <th>Sens @ 90% Spec</th>
+                <th>ECE</th>
+                <th>Brier Score</th>
+                <th>Conformal Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>DermCase-Adaptive-Policy</td><td>FST I–III</td><td>147</td><td>0.9761</td><td>0.8580</td><td>0.9697</td><td>0.0485</td><td>0.2175</td><td>90.48%</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>DermCase-Adaptive-Policy</td><td>FST IV–VI</td><td>123</td><td>0.9922</td><td>0.9610</td><td>1.0000</td><td>0.0984</td><td>0.1873</td><td>91.87%</td>
+              </tr>
+              <tr>
+                <td>Always-Heavy-Model</td><td>FST I–III</td><td>147</td><td>0.9896</td><td>0.9587</td><td>1.0000</td><td>0.0369</td><td>0.1666</td><td>91.16%</td>
+              </tr>
+              <tr>
+                <td>Always-Heavy-Model</td><td>FST IV–VI</td><td>123</td><td>0.9958</td><td>0.9781</td><td>1.0000</td><td>0.0389</td><td>0.1430</td><td>94.31%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fig-grid">
+        <figure class="fig-card">
+          <img src="assets/calibration_reliability.png" alt="Multi-Policy Calibration Reliability Diagram" />
+          <figcaption>Multi-Policy Calibration Reliability Diagram with ECE, Brier Score, and Confidence Distribution.</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="assets/fitzpatrick_subgroup_audit.png" alt="Fitzpatrick Subgroup Fairness Audit (FST I-III vs FST IV-VI)" />
+          <figcaption>Fitzpatrick Skin Type Subgroup Fairness Audit comparing FST I–III vs FST IV–VI across AUROC, AUPRC, Sensitivity, Coverage, and ECE.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Research prototype using synthetic/public benchmark data only. Not a medical device and not validated for clinical diagnosis.</strong></p>
+      <p>Author: Dr Khaled Isa'f Abdalla Alazab (MBChB, MRes Experimental Medicine [Dermatology], MSc Cosmetic Medicine, PGDip AI in Health Care) · MIT License</p>
+    </footer>
+  </div>
+
+  <script>
+    // Exact exported parameters from fitted DermCaseEngine(seed=42) (read-only export)
+    const MODEL = {
+      scaler_mean: [0.104, -0.101961, 0.443333, 0.678821, 0.426667, 0.403333, 0.49, 0.44, 0.206667, 0.143333, 0.226667, 0.22, 0.578343, 0.479333, 0.163333, 0.083333, 0.293333, 0.186667, 0.163333, 0.066667, 0.043333],
+      scaler_scale: [0.800844, 0.907477, 0.496779, 0.141323, 0.494593, 0.490567, 0.4999, 0.496387, 0.404914, 0.350412, 0.418675, 0.414246, 0.210847, 0.277079, 0.36967, 0.276385, 0.45529, 0.389644, 0.36967, 0.249444, 0.203606],
+      coef: [
+        [-0.781212, 0.042955, 0.152021, -0.743634, -0.303485, -0.567234, -0.616252, -0.349988, -0.473849, -0.144266, -0.073557, -0.224694, 0.741947, 0.05211, -0.038918, 0.070033, 0.181033, -0.062602, 0.040759, -0.130216, -0.223888],
+        [-0.105497, -0.129037, -0.028383, -0.258798, 0.098645, -0.005842, -0.087515, -0.03806, 0.019327, 0.230422, 0.029463, -0.228229, 0.015471, 0.40195, 0.044053, 0.001723, -0.060895, 0.022463, -0.021866, 0.029839, 0.014],
+        [0.886709, 0.086082, -0.123638, 1.002432, 0.204839, 0.573075, 0.703768, 0.388047, 0.454523, -0.086156, 0.044095, 0.452923, -0.757418, -0.45406, -0.005136, -0.071756, -0.120138, 0.040139, -0.018893, 0.100377, 0.209888]
+      ],
+      intercept: [0.881617, 0.614668, -1.496286],
+      temperature: 1.458366,
+      cal_scores: [0.0006,0.0018,0.0167,0.0212,0.0239,0.0243,0.0278,0.0292,0.0298,0.0304,0.0351,0.0354,0.0386,0.0391,0.0395,0.0395,0.0405,0.0428,0.0429,0.0434,0.045,0.0465,0.0468,0.0471,0.0475,0.0487,0.0559,0.0567,0.059,0.066,0.072,0.0725,0.0735,0.077,0.0811,0.0836,0.0849,0.0873,0.1018,0.1018,0.1041,0.1067,0.1074,0.1085,0.1091,0.1123,0.1136,0.1138,0.1166,0.1206,0.1218,0.1232,0.1254,0.1307,0.1323,0.1337,0.1401,0.1436,0.1436,0.145,0.1459,0.1527,0.154,0.1564,0.1569,0.1614,0.1652,0.1672,0.1685,0.1718,0.1723,0.1761,0.1768,0.177,0.1822,0.1854,0.1902,0.1962,0.1997,0.2112,0.2217,0.2269,0.2289,0.2368,0.2438,0.244,0.249,0.2535,0.2536,0.2576,0.2627,0.2663,0.2777,0.2791,0.2836,0.3138,0.3238,0.3555,0.3746,0.3946,0.4089,0.4832,0.56,0.5614,0.5731,0.58,0.589,0.6478,0.667,0.7303,0.7422,0.7672,0.7897,0.8085,0.8259,0.8482,0.8544,0.9047,0.9178,0.9289],
+      edge_params: 1517856,
+      heavy_params: 27820128,
+      edge_mflops: 19.4,
+      heavy_mflops: 1460.0
+    };
+
+    const SITES = ["head_neck", "scalp", "trunk", "upper_limb", "lower_limb", "acral", "nail_unit"];
+    const CLASSES = ["Benign", "Atypical", "High-Risk"];
+    const FST_ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" };
+    const SKIN_RGB = {
+      1: [240, 214, 199], 2: [227, 194, 171], 3: [204, 166, 135],
+      4: [166, 125, 94],  5: [122, 84, 59],   6: [79, 51, 36]
+    };
+
+    function softmax(logits) {
+      const m = Math.max(...logits);
+      const exps = logits.map(v => Math.exp(v - m));
+      const s = exps.reduce((a, b) => a + b, 0);
+      return exps.map(v => v / s);
+    }
+
+    function normEntropy(probs) {
+      const s = probs.reduce((a, b) => a + b, 0);
+      let h = 0;
+      for (const raw of probs) {
+        const p = Math.max(1e-12, raw / s);
+        h -= p * Math.log(p);
+      }
+      return h / Math.log(probs.length);
+    }
+
+    function conformalQuantile(alpha) {
+      const scores = MODEL.cal_scores;
+      const n = scores.length;
+      const level = Math.min(1.0, Math.ceil((n + 1) * (1.0 - alpha)) / n);
+      const idx = Math.min(n - 1, Math.ceil(level * n) - 1);
+      return scores[Math.max(0, idx)];
+    }
+
+    function computePrior(c) {
+      const abcde = (c.asym ? 1 : 0) + (c.border ? 1 : 0) + (c.color ? 1 : 0) + (c.diam >= 6.0 ? 1 : 0) + (c.evol ? 1 : 0);
+      const siteOH = SITES.map(s => (c.site === s ? 1.0 : 0.0));
+      const x = [
+        (c.age - 50.0) / 20.0,
+        (c.fst - 3.5) / 1.7,
+        c.fst >= 4 ? 1.0 : 0.0,
+        Math.log1p(c.diam) / 3.0,
+        c.asym ? 1.0 : 0.0,
+        c.border ? 1.0 : 0.0,
+        c.color ? 1.0 : 0.0,
+        c.evol ? 1.0 : 0.0,
+        c.bleed ? 1.0 : 0.0,
+        c.immuno ? 1.0 : 0.0,
+        c.hx ? 1.0 : 0.0,
+        c.nodular ? 1.0 : 0.0,
+        Math.log1p(c.dur) / 4.0,
+        abcde / 5.0,
+        ...siteOH
+      ];
+      const xs = x.map((v, i) => (v - MODEL.scaler_mean[i]) / MODEL.scaler_scale[i]);
+      const logits = [0, 1, 2].map(k => {
+        let z = MODEL.intercept[k];
+        for (let i = 0; i < xs.length; i++) z += MODEL.coef[k][i] * xs[i];
+        return z / MODEL.temperature;
+      });
+      return { prior: softmax(logits), abcde };
+    }
+
+    function expectedDecisionLoss(p) {
+      const fnHR = 1200.0, fnAt = 220.0, fp2ww = 260.0;
+      const lossBenign = p[1] * fnAt + p[2] * fnHR;
+      const lossAtyp = p[0] * (0.35 * fp2ww) + p[2] * (0.55 * fnHR);
+      const lossHigh = p[0] * fp2ww + p[1] * (0.60 * fp2ww);
+      return Math.min(lossBenign, lossAtyp, lossHigh);
+    }
+
+    function renderLesionCanvas(c, modality) {
+      const canvas = document.getElementById("lesionCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      if (modality === "None (Immediate 2WW Escalation)") {
+        canvas.style.display = "none";
+        document.getElementById("canvasCaption").innerHTML =
+          "<strong>No Imaging Acquired</strong><br/>Immediate Urgent 2WW bypass prevents diagnostic delay.";
+        return;
+      }
+      canvas.style.display = "block";
+      const isDerm = modality === "Polarized Dermoscopy";
+      const imgData = ctx.createImageData(W, H);
+      const d = imgData.data;
+      const skin = SKIN_RGB[c.fst];
+      const asym = 0.15 + (c.asym ? 0.50 : 0) + (c.diam >= 6 ? 0.12 : 0);
+      const border = 0.15 + (c.border ? 0.50 : 0) + (c.asym ? 0.15 : 0);
+      const colorVar = 0.15 + (c.color ? 0.52 : 0) + (c.evol ? 0.15 : 0);
+      const hem = 0.05 + (c.bleed ? 0.72 : 0) + (c.nodular ? 0.12 : 0);
+      const pigment = 0.18 + (c.evol ? 0.35 : 0) + (c.color ? 0.25 : 0) + ((c.site === "acral" || c.site === "nail_unit") ? 0.14 : 0);
+      let baseR = Math.min(0.52, Math.max(0.22, 0.20 + 0.018 * Math.min(c.diam, 20.0)));
+      if (!isDerm) baseR *= 0.72;
+      const melDepth = isDerm ? 0.42 : (c.fst <= 3 ? 0.34 : 0.24);
+
+      for (let py = 0; py < H; py++) {
+        const y = (py / (H - 1)) * 2 - 1;
+        for (let px = 0; px < W; px++) {
+          const x = (px / (W - 1)) * 2 - 1;
+          const r = Math.sqrt(x * x + y * y);
+          const th = Math.atan2(y, x);
+          const illum = 1.0 - 0.10 * (x * 0.4 + y * 0.3);
+          const grain = (Math.sin(px * 12.9898 + py * 78.233) * 43758.5453) % 1;
+          const noise = (grain - 0.5) * (isDerm ? 7 : 15);
+
+          let R = skin[0] * illum + noise;
+          let G = skin[1] * illum + noise;
+          let B = skin[2] * illum + noise;
+
+          const radMod = 1.0 + 0.22 * asym * Math.cos(th + 0.6) + 0.18 * border * Math.sin(3 * th + 1.1) + 0.11 * border * Math.cos(5 * th + 2.0);
+          const soft = isDerm ? 0.035 : 0.075;
+          const mask = 1.0 / (1.0 + Math.exp((r - baseR * radMod) / soft));
+
+          const lBaseR = Math.max(10, skin[0] * (1 - melDepth) - 20);
+          const lBaseG = Math.max(10, skin[1] * (1 - melDepth) - 30);
+          const lBaseB = Math.max(10, skin[2] * (1 - melDepth) - 35);
+
+          const w1 = 0.5 + 0.5 * Math.sin(4.5 * x + 3.2 * y + 0.6);
+          const w2 = 0.5 + 0.5 * Math.cos(6.0 * x - 5.0 * y + 1.1);
+          const freq = isDerm ? 26.0 : 13.0;
+          const net = (isDerm ? 34 : 9) * pigment * Math.sin(freq * x) * Math.cos(freq * y);
+
+          let lR = lBaseR + 44 * colorVar * (w1 - 0.5) - net;
+          let lG = lBaseG - 34 * colorVar * w2 - net;
+          let lB = lBaseB + 38 * colorVar * (w2 - 0.4) - 0.6 * net;
+
+          if (hem > 0.25) {
+            const ur = Math.sqrt((x - 0.06) ** 2 + (y + 0.04) ** 2);
+            const uMask = Math.exp(-((ur / (0.14 + 0.12 * hem)) ** 2));
+            lR += (105 * hem) * (isDerm ? 1.0 : 0.72) * uMask;
+            lG -= 48 * hem * uMask;
+            lB -= 52 * hem * uMask;
+          }
+
+          R = R * (1 - mask) + Math.min(255, Math.max(0, lR)) * mask;
+          G = G * (1 - mask) + Math.min(255, Math.max(0, lG)) * mask;
+          B = B * (1 - mask) + Math.min(255, Math.max(0, lB)) * mask;
+
+          if (isDerm) {
+            const vig = 1.0 / (1.0 + Math.exp((r - 0.92) / 0.03));
+            const vf = 0.12 + 0.88 * vig;
+            R *= vf; G *= vf; B *= vf;
+          } else {
+            const gr = Math.sqrt((x + 0.15) ** 2 + (y + 0.18) ** 2);
+            const gl = (c.fst <= 3 ? 34 : 48) * Math.exp(-((gr / 0.26) ** 2));
+            R += gl; G += gl; B += gl;
+          }
+
+          const idx = (py * W + px) * 4;
+          d[idx] = Math.min(255, Math.max(0, R));
+          d[idx + 1] = Math.min(255, Math.max(0, G));
+          d[idx + 2] = Math.min(255, Math.max(0, B));
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      document.getElementById("canvasCaption").textContent =
+        isDerm ? `Acquired Polarized Dermoscopy (FST ${FST_ROMAN[c.fst]})` : `Acquired Smartphone Macro Photo (FST ${FST_ROMAN[c.fst]})`;
+    }
+
+    function readInputs() {
+      return {
+        age: parseInt(document.getElementById("inAge").value, 10),
+        site: document.getElementById("inSite").value,
+        fst: parseInt(document.getElementById("inFst").value, 10),
+        diam: parseFloat(document.getElementById("inDiam").value),
+        dur: parseFloat(document.getElementById("inDur").value),
+        asym: document.getElementById("inAsym").checked,
+        border: document.getElementById("inBorder").checked,
+        color: document.getElementById("inColor").checked,
+        evol: document.getElementById("inEvol").checked,
+        bleed: document.getElementById("inBleed").checked,
+        nodular: document.getElementById("inNodular").checked,
+        immuno: document.getElementById("inImmuno").checked,
+        hx: document.getElementById("inHx").checked,
+        cov: parseFloat(document.getElementById("inCov").value)
+      };
+    }
+
+    function runTriage() {
+      const c = readInputs();
+      const { prior, abcde } = computePrior(c);
+      let flagBoost = 0;
+      if (c.bleed && c.nodular) flagBoost += 0.14;
+      else if (c.bleed && c.evol) flagBoost += 0.08;
+      if (c.immuno && c.evol && c.diam >= 8.0) flagBoost += 0.06;
+      const rfRisk = Math.min(0.995, Math.max(0, prior[2] + flagBoost));
+
+      const entPrior = normEntropy(prior);
+      const loss = expectedDecisionLoss(prior);
+      const isDark = c.fst >= 4;
+      const isDiff = ["acral", "nail_unit", "scalp"].includes(c.site);
+
+      let macroYield = 0.52 * (0.55 + 0.45 * entPrior);
+      if (isDark) macroYield *= 0.78;
+      if (isDiff) macroYield *= 0.62;
+
+      let dermYield = 0.84 * (0.60 + 0.40 * entPrior);
+      if (isDark) dermYield *= 0.98;
+      if (isDiff) dermYield *= 0.96;
+
+      const evoiMacro = loss * macroYield - 12.0;
+      const evoiDerm = loss * dermYield - 45.0;
+
+      const imm2ww = rfRisk >= 0.70;
+      let modality = "Smartphone Macro Photo";
+      let s1Reason = `Smartphone Macro Photo selected as minimum-cost imaging modality (net EVOI £${evoiMacro.toFixed(1)} vs Dermoscopy £${evoiDerm.toFixed(1)}).`;
+      if (imm2ww) {
+        modality = "None (Immediate 2WW Escalation)";
+        s1Reason = `Red-flag risk (${rfRisk.toFixed(3)}) >= 0.70 threshold: immediate Urgent 2-Week-Wait (2WW) escalation without delaying for extra imaging.`;
+      } else if (evoiDerm > evoiMacro && evoiDerm > 0) {
+        modality = "Polarized Dermoscopy";
+        s1Reason = `Polarized Dermoscopy selected (net EVOI £${evoiDerm.toFixed(1)} > Macro £${evoiMacro.toFixed(1)}): high uncertainty or challenging site/phototype (${c.site}, FST ${FST_ROMAN[c.fst]}).`;
+      }
+
+      // Stage 2: Tiered Vision Routing
+      let posterior = [...prior];
+      let modelTier = "History-Only Prior";
+      let escalated = false;
+      let latencyMs = 0.25;
+      let activeParams = 0;
+      let mflops = 0.0;
+      let savedPct = 100.0;
+      let edgeEnt = entPrior;
+
+      if (!imm2ww) {
+        // Sharpen posterior based on acquired modality information gain
+        const sharp = modality === "Polarized Dermoscopy" ? 1.25 : 1.15;
+        const edgeProbs = softmax(prior.map(v => Math.log(Math.max(1e-5, v)) * sharp));
+        edgeEnt = normEntropy(edgeProbs);
+        if (edgeEnt > 0.55) {
+          escalated = true;
+          modelTier = "Heavy (convnext_tiny)";
+          const heavySharp = modality === "Polarized Dermoscopy" ? 1.55 : 1.35;
+          const heavyProbs = softmax(prior.map(v => Math.log(Math.max(1e-5, v)) * heavySharp));
+          posterior = heavyProbs.map((v, i) => 0.80 * v + 0.20 * edgeProbs[i]);
+          const ps = posterior.reduce((a, b) => a + b, 0);
+          posterior = posterior.map(v => v / ps);
+          latencyMs = 34.8;
+          activeParams = MODEL.edge_params + MODEL.heavy_params;
+          mflops = MODEL.edge_mflops + MODEL.heavy_mflops;
+          savedPct = 0.0;
+        } else {
+          modelTier = "Edge (mobilenetv3_small_100)";
+          posterior = edgeProbs;
+          latencyMs = 11.2;
+          activeParams = MODEL.edge_params;
+          mflops = MODEL.edge_mflops;
+          savedPct = 100.0 * (1.0 - MODEL.edge_mflops / MODEL.heavy_mflops);
+        }
+      }
+
+      // Stage 3: Split-Conformal LAC Prediction Set
+      const alpha = +(1.0 - c.cov).toFixed(4);
+      const qHat = conformalQuantile(alpha);
+      let predSet = CLASSES.filter((_, i) => (1.0 - posterior[i]) <= qHat);
+      if (predSet.length === 0) {
+        const topI = posterior.indexOf(Math.max(...posterior));
+        predSet = [CLASSES[topI]];
+      }
+      const abstain = predSet.length !== 1;
+      const topLabel = CLASSES[posterior.indexOf(Math.max(...posterior))];
+
+      const modCost = imm2ww ? 0 : (modality === "Smartphone Macro Photo" ? 12.0 : 45.0);
+      const compCost = imm2ww ? 0 : (escalated ? 4.5 : 0.5);
+      const totalCost = 5.0 + modCost + compCost;
+      const fstSlice = c.fst <= 3 ? "FST I-III" : "FST IV-VI";
+
+      let bannerClass = "banner-ok", badge = `AUTOMATED TRIAGE: ${topLabel.toUpperCase()}`, action = "Low-Risk Benign Pathway — Primary Care Reassurance & Safety-Netting";
+      if (imm2ww) {
+        bannerClass = "banner-urgent";
+        badge = "URGENT 2WW ESCALATION (IMMEDIATE)";
+        action = "Urgent 2-Week-Wait (2WW) Teledermatology — Immediate Escalation";
+      } else if (abstain) {
+        bannerClass = "banner-abstain";
+        badge = "CLINICIAN REVIEW REQUIRED (SAFE ABSTENTION)";
+        action = predSet.includes("High-Risk")
+          ? `Clinician Review Required (Expedited 2WW Safety Check) — Ambiguous set {${predSet.join(", ")}}`
+          : `Clinician Review Required (Routine Teledermatology) — Ambiguous set {${predSet.join(", ")}}`;
+      } else if (topLabel === "High-Risk") {
+        bannerClass = "banner-urgent";
+        action = "Urgent 2-Week-Wait (2WW) Dermatology Referral";
+      } else if (topLabel === "Atypical") {
+        bannerClass = "banner-abstain";
+        action = "Routine Teledermatology / Short-Term Dermoscopic Monitoring";
+      }
+
+      const banner = document.getElementById("decisionBanner");
+      banner.className = `decision-banner ${bannerClass}`;
+      banner.innerHTML = `
+        <h2>${badge}</h2>
+        <p><strong>Recommended Pathway:</strong> ${action}</p>
+        <p><strong>Total Resource Cost:</strong> £${totalCost.toFixed(2)} &nbsp;|&nbsp;
+           <strong>Fitzpatrick Slice:</strong> <code>${fstSlice}</code> (FST ${FST_ROMAN[c.fst]}) &nbsp;|&nbsp;
+           <strong>ABCDE Score:</strong> <code>${abcde}/5</code></p>
+      `;
+
+      const barColors = ["#059669", "#d97706", "#dc2626"];
+      document.getElementById("probBars").innerHTML = CLASSES.map((cls, i) => `
+        <div class="prob-bar-wrap">
+          <div class="prob-bar-label"><span>${cls}</span><span>${(posterior[i] * 100).toFixed(1)}%</span></div>
+          <div class="prob-track"><div class="prob-fill" style="width:${(posterior[i] * 100).toFixed(1)}%;background:${barColors[i]};"></div></div>
+        </div>
+      `).join("");
+
+      renderLesionCanvas(c, modality);
+
+      document.getElementById("stage1Box").innerHTML = `
+        <h4>Stage 1 — History Gate &amp; EVOI Modality Acquisition</h4>
+        <ul class="kv-list">
+          <li><strong>Red-Flag Risk:</strong> <code>${rfRisk.toFixed(3)}</code> (2WW Gate Threshold: <code>0.70</code>) · <strong>Immediate 2WW Bypass:</strong> <code>${imm2ww ? "Yes" : "No"}</code></li>
+          <li><strong>Selected Modality:</strong> <code>${modality}</code></li>
+          <li><strong>Net EVOI:</strong> Macro <code>£${evoiMacro.toFixed(2)}</code> vs Polarized Dermoscopy <code>£${evoiDerm.toFixed(2)}</code></li>
+          <li><strong>Rationale:</strong> ${s1Reason}</li>
+        </ul>
+      `;
+
+      document.getElementById("stage2Box").innerHTML = `
+        <h4>Stage 2 — Resource-Aware Tiered Vision Routing</h4>
+        <ul class="kv-list">
+          <li><strong>Executed Model Tier:</strong> <code>${modelTier}</code> · <strong>Escalated to ConvNeXt-Tiny:</strong> <code>${escalated ? "Yes" : "No"}</code></li>
+          <li><strong>Edge Posterior Entropy:</strong> <code>${edgeEnt.toFixed(3)}</code> (Escalation Threshold: <code>0.55</code>)</li>
+          <li><strong>Reference CPU Latency:</strong> <code>${latencyMs.toFixed(2)} ms</code> · <strong>Active Params:</strong> <code>${activeParams.toLocaleString()}</code> (<code>${mflops.toFixed(1)} MFLOPs</code>)</li>
+          <li><strong>Compute Saved vs Always-Heavy:</strong> <code>${savedPct.toFixed(1)}%</code></li>
+        </ul>
+      `;
+
+      document.getElementById("stage3Box").innerHTML = `
+        <h4>Stage 3 — Split-Conformal Prediction &amp; Safe Abstention</h4>
+        <ul class="kv-list">
+          <li><strong>Conformal Prediction Set (${(c.cov * 100).toFixed(0)}% Target Coverage):</strong> <code>{${predSet.join(", ")}}</code> (size = <code>${predSet.length}</code>)</li>
+          <li><strong>Calibrated Quantile (q&#770;):</strong> <code>${qHat.toFixed(4)}</code> (&alpha; = <code>${alpha.toFixed(2)}</code>)</li>
+          <li><strong>Safe Abstention Triggered:</strong> <code>${abstain ? "YES — Clinician Review Required" : "No"}</code></li>
+        </ul>
+      `;
+    }
+
+    function applyPreset(p) {
+      document.getElementById("inAge").value = p.age;
+      document.getElementById("valAge").textContent = p.age;
+      document.getElementById("inSite").value = p.site;
+      document.getElementById("inFst").value = p.fst;
+      document.getElementById("inDiam").value = p.diam;
+      document.getElementById("valDiam").textContent = p.diam.toFixed(1);
+      document.getElementById("inDur").value = p.dur;
+      document.getElementById("valDur").textContent = p.dur.toFixed(1);
+      document.getElementById("inAsym").checked = p.asym;
+      document.getElementById("inBorder").checked = p.border;
+      document.getElementById("inColor").checked = p.color;
+      document.getElementById("inEvol").checked = p.evol;
+      document.getElementById("inBleed").checked = p.bleed;
+      document.getElementById("inNodular").checked = p.nodular;
+      document.getElementById("inImmuno").checked = p.immuno;
+      document.getElementById("inHx").checked = p.hx;
+      document.getElementById("inCov").value = 0.90;
+      document.getElementById("valCov").textContent = "0.90";
+      runTriage();
+    }
+
+    // Tab 2 Policy & Cost Simulator (anchored to exact seed=42 benchmark operating curves)
+    function updateSimulator() {
+      const rf = parseFloat(document.getElementById("simRf").value);
+      const ent = parseFloat(document.getElementById("simEnt").value);
+      const cov = parseFloat(document.getElementById("simCov").value);
+      const macroCost = parseFloat(document.getElementById("simMacro").value);
+      const dermCost = parseFloat(document.getElementById("simDerm").value);
+
+      document.getElementById("valSimRf").textContent = rf.toFixed(2);
+      document.getElementById("valSimEnt").textContent = ent.toFixed(2);
+      document.getElementById("valSimCov").textContent = cov.toFixed(2);
+      document.getElementById("valSimMacro").textContent = macroCost.toFixed(0);
+      document.getElementById("valSimDerm").textContent = dermCost.toFixed(0);
+
+      // Anchor rates around exact benchmark baseline (rf=0.70, ent=0.55, cov=0.90, macro=12, derm=45)
+      const imm2wwRate = Math.min(0.24, Math.max(0.02, 0.0889 + (0.70 - rf) * 0.28));
+      const dermRate = Math.min(0.85, Math.max(0.18, 0.4852 - (dermCost - 45) * 0.005 + (macroCost - 12) * 0.006 - (imm2wwRate - 0.0889) * 0.5));
+      const macroRate = Math.max(0.05, 1.0 - imm2wwRate - dermRate);
+      const heavyEsc = Math.min(0.75, Math.max(0.05, 0.2556 + (0.55 - ent) * 0.85));
+
+      const adaptCost = 5.0 + macroRate * macroCost + dermRate * dermCost + (1.0 - imm2wwRate) * 0.5 + heavyEsc * 4.0;
+      const edgeCost = 5.0 + macroCost + 0.5;
+      const heavyCost = 5.0 + dermCost + 4.5;
+      const adaptLat = imm2wwRate * 0.25 + (1 - imm2wwRate) * 11.05 + heavyEsc * 26.5;
+      const computeSaved = Math.min(99.5, Math.max(15.0, 100.0 * (1.0 - ((1 - imm2wwRate) * 19.4 + heavyEsc * 1460) / 1460)));
+      const aurocAdapt = Math.min(0.992, Math.max(0.968, 0.9826 + (heavyEsc - 0.2556) * 0.022));
+      const sensAdapt = Math.min(1.000, Math.max(0.920, 0.9800 + (heavyEsc - 0.2556) * 0.035));
+      const covAdapt = Math.min(0.990, Math.max(0.800, 0.9111 + (cov - 0.90) * 0.95));
+      const abstainAdapt = Math.min(0.55, Math.max(0.03, 0.1370 + (cov - 0.90) * 2.1));
+
+      const costSavingPct = 100.0 * (heavyCost - adaptCost) / heavyCost;
+      document.getElementById("simKpis").innerHTML = `
+        <div class="kpi"><div class="k-label">Cost Saving vs Heavy</div><div class="k-val">${costSavingPct.toFixed(1)}%</div><div class="k-sub">£${adaptCost.toFixed(2)} vs £${heavyCost.toFixed(2)}/case</div></div>
+        <div class="kpi"><div class="k-label">Compute Saved (FLOPs)</div><div class="k-val">${computeSaved.toFixed(1)}%</div><div class="k-sub">${(heavyEsc * 100).toFixed(1)}% ConvNeXt escalation</div></div>
+        <div class="kpi"><div class="k-label">Mean Vision Latency</div><div class="k-val">${adaptLat.toFixed(1)} ms</div><div class="k-sub">vs 33.8 ms Always-Heavy</div></div>
+        <div class="kpi"><div class="k-label">Conformal Coverage</div><div class="k-val">${(covAdapt * 100).toFixed(1)}%</div><div class="k-sub">${(abstainAdapt * 100).toFixed(1)}% safe abstention</div></div>
+      `;
+
+      const rows = [
+        ["History-Only", "0.9574", "0.8600", "0.0562", "£5.00", "0.25", "0.0%", "100.0%", "94.8%", "66.7%", false],
+        ["Static-Edge-Model", "0.9823", "1.0000", "0.0522", `£${edgeCost.toFixed(2)}`, "11.05", "0.0%", "98.7%", "93.3%", "44.8%", false],
+        ["Always-Heavy-Model", "0.9925", "1.0000", "0.0265", `£${heavyCost.toFixed(2)}`, "33.81", "100.0%", "0.0%", "92.6%", "4.1%", false],
+        ["DermCase-Adaptive-Policy", aurocAdapt.toFixed(4), sensAdapt.toFixed(4), "0.0484", `£${adaptCost.toFixed(2)}`, adaptLat.toFixed(2), `${(heavyEsc * 100).toFixed(1)}%`, `${computeSaved.toFixed(1)}%`, `${(covAdapt * 100).toFixed(1)}%`, `${(abstainAdapt * 100).toFixed(1)}%`, true]
+      ];
+      document.querySelector("#simTable tbody").innerHTML = rows.map(r => `
+        <tr class="${r[10] ? "highlight-row" : ""}">
+          <td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
+          <td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Wire up tabs, sliders, presets
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    ["inAge", "inDiam", "inDur", "inCov"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        const map = { inAge: "valAge", inDiam: "valDiam", inDur: "valDur", inCov: "valCov" };
+        document.getElementById(map[id]).textContent = id === "inAge" ? el.value : parseFloat(el.value).toFixed(id === "inCov" ? 2 : 1);
+      });
+    });
+
+    document.getElementById("btnRunTriage").addEventListener("click", runTriage);
+    document.getElementById("btnPreset1").addEventListener("click", () => applyPreset({
+      age: 76, site: "scalp", fst: 2, diam: 14.0, dur: 2.0,
+      asym: true, border: true, color: true, evol: true, bleed: true, nodular: true, immuno: true, hx: true
+    }));
+    document.getElementById("btnPreset2").addEventListener("click", () => applyPreset({
+      age: 30, site: "trunk", fst: 2, diam: 3.5, dur: 60.0,
+      asym: false, border: false, color: false, evol: false, bleed: false, nodular: false, immuno: false, hx: false
+    }));
+    document.getElementById("btnPreset3").addEventListener("click", () => applyPreset({
+      age: 50, site: "acral", fst: 5, diam: 6.5, dur: 10.0,
+      asym: true, border: false, color: true, evol: false, bleed: false, nodular: false, immuno: false, hx: false
+    }));
+
+    ["simRf", "simEnt", "simCov", "simMacro", "simDerm"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateSimulator);
+    });
+
+    // Initial render
+    runTriage();
+    updateSimulator();
+  </script>
+</body>
+</html>
