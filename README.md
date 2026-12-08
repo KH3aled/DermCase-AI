@@ -1,5 +1,8 @@
 # DermCase-AI: Resource-Aware Sequential Dermatology Triage & Modality Acquisition
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Try%20in%20Browser-0f766e?style=for-the-badge&logo=googlechrome&logoColor=white)](https://kh3aled.github.io/DermCase-AI/)
+[![Hugging Face Space](https://img.shields.io/badge/🤗%20Hugging%20Face-Space-ffd21e?style=for-the-badge)](https://huggingface.co/spaces/KH3al3d3/DermCase-AI)
+
 [![CI](https://github.com/KH3aled/DermCase-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/KH3aled/DermCase-AI/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch + timm](https://img.shields.io/badge/PyTorch-timm-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
@@ -7,6 +10,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-059669.svg)](LICENSE)
 [![Seed 42](https://img.shields.io/badge/Reproducible-seed%3D42-0284c7)](scripts/run_benchmark.py)
 
+**Live Interactive Demo (No Install Required):** https://kh3aled.github.io/DermCase-AI/  
+**Hugging Face Space Mirror:** https://huggingface.co/spaces/KH3al3d3/DermCase-AI  
 **Author:** Dr Khaled Isa'f Abdalla Alazab (MBChB, MRes Experimental Medicine [Dermatology], MSc Cosmetic Medicine, PGDip AI in Health Care)  
 **Clinical Governance & Limitations:** See the full [Clinical AI Model Card](docs/MODEL_CARD.md) (TRIPOD+AI / DECIDE-AI aligned).
 
