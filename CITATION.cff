@@ -1,8 +1,9 @@
 cff-version: 1.2.0
-title: "DermCase-AI: Resource-Aware Sequential Dermatology Triage & Modality Acquisition"
+title: "DermCase AI — Educational Dermatology Case Prototype, v0.1.0"
 message: "If you use DermCase-AI in your research or teaching, please cite it using the metadata below."
 type: software
 version: "0.1.0"
+doi: "10.5281/zenodo.24998167"
 date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/KH3aled/DermCase-AI"

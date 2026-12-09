@@ -217,7 +217,7 @@ If you use `DermCase-AI` in your research or teaching, please cite it using the 
 ```bibtex
 @software{alazab2026dermcase,
   author       = {Alazab, Khaled Isa'f Abdalla},
-  title        = {{DermCase-AI: Resource-Aware Sequential Dermatology Triage \& Modality Acquisition}},
+  title        = {{DermCase AI — Educational Dermatology Case Prototype, v0.1.0}},
   year         = {2026},
   version      = {0.1.0},
   doi          = {10.5281/zenodo.24998167},

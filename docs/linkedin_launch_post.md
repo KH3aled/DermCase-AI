@@ -1,4 +1,4 @@
-# Final LinkedIn Launch Post — DermCase-AI
+# Final LinkedIn Launch Post — DermCase AI — Educational Dermatology Case Prototype, v0.1.0
 
 ## Attachments (Upload as Carousel in This Exact Order)
 1. `docs/assets/pareto_cost_sensitivity.png`
@@ -14,7 +14,7 @@ Hugging Face Space: https://huggingface.co/spaces/KH3al3d3/DermCase-AI
 GitHub Repository & Clinical AI Model Card: https://github.com/KH3aled/DermCase-AI
 Citable Zenodo DOI: https://doi.org/10.5281/zenodo.24998167 (10.5281/zenodo.24998167)
 
-Why most dermatology AI demos fail NHS primary care reality — and how I built a resource-aware alternative (DermCase-AI).
+Why most dermatology AI demos fail NHS primary care reality — and how I built a resource-aware educational research prototype (DermCase AI — Educational Dermatology Case Prototype, v0.1.0).
 
 Most dermatology AI prototypes assume a high-resolution polarized dermoscopic image is always available upfront and run a single heavy neural network on every lesion.
 
