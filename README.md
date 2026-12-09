@@ -210,7 +210,9 @@ While `DermCase-AI` currently benchmarks on a fully reproducible synthetic NHS r
 
 ## Citation
 
-If you use `DermCase-AI` in your research or teaching, please cite it using the **Cite this repository** button on GitHub or the BibTeX entry below:
+If you use `DermCase-AI` in your research or teaching, please cite it using the **Cite this repository** button on GitHub, the Zenodo DOI below, or the BibTeX entry:
+
+**DOI:** [10.5281/zenodo.24998167](https://doi.org/10.5281/zenodo.24998167)
 
 ```bibtex
 @software{alazab2026dermcase,
@@ -218,6 +220,7 @@ If you use `DermCase-AI` in your research or teaching, please cite it using the 
   title        = {{DermCase-AI: Resource-Aware Sequential Dermatology Triage \& Modality Acquisition}},
   year         = {2026},
   version      = {0.1.0},
+  doi          = {10.5281/zenodo.24998167},
   url          = {https://github.com/KH3aled/DermCase-AI},
   license      = {MIT}
 }
